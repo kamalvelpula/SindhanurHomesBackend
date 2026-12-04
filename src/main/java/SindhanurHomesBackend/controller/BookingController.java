@@ -4,10 +4,12 @@ package SindhanurHomesBackend.controller;
 import SindhanurHomesBackend.entity.Booking;
 import SindhanurHomesBackend.entity.User;
 import SindhanurHomesBackend.entity.Property;
+import SindhanurHomesBackend.entity.Notification;
 import SindhanurHomesBackend.dto.BookingResponse;
 import SindhanurHomesBackend.repository.UserRepository;
 import SindhanurHomesBackend.repository.PropertyRepository;
 import SindhanurHomesBackend.service.BookingService;
+import SindhanurHomesBackend.service.NotificationService;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -23,15 +25,18 @@ public class BookingController {
     private final BookingService bookingService;
     private final UserRepository userRepository;
     private final PropertyRepository propertyRepository;
+    private final NotificationService notificationService;
 
     public BookingController(
             BookingService bookingService,
             UserRepository userRepository,
-            PropertyRepository propertyRepository) {
+            PropertyRepository propertyRepository,
+            NotificationService notificationService) {
 
         this.bookingService = bookingService;
         this.userRepository = userRepository;
         this.propertyRepository = propertyRepository;
+        this.notificationService = notificationService;
     }
 
     private boolean isAdmin(Authentication authentication) {
@@ -87,6 +92,14 @@ public class BookingController {
         booking.setId(null);
 
         Booking savedBooking = bookingService.saveBooking(booking);
+
+        Notification notification = new Notification();
+        notification.setUser(user);
+        notification.setTitle("Booking Request Received");
+        notification.setMessage(
+                "Your site visit booking request has been submitted successfully.");
+
+        notificationService.saveNotification(notification);
 
         return ResponseEntity.ok(toResponse(savedBooking));
     }
