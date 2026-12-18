@@ -30,6 +30,9 @@ public class SecurityConfig {
             )
             .authorizeHttpRequests(auth -> auth
 
+                // Health check - Public (for UptimeRobot)   // NEW
+                .requestMatchers("/health").permitAll()      // NEW
+
                 // Login and Registration - Public
                 .requestMatchers("/api/auth/**").permitAll()
 
